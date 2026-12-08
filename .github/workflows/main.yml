@@ -1,16 +1,14 @@
 name: Descompactar ZIP na Raiz
 
 on:
-  # Roda automaticamente quando um arquivo .zip for enviado para a branch main
   push:
     branches: [ main ]
     paths:
       - '*.zip'
-  # Permite rodar manualmente pela aba "Actions" do GitHub
   workflow_dispatch:
 
 permissions:
-  contents: write # Necessário para o workflow poder fazer commit e push
+  contents: write
 
 jobs:
   unzip-to-root:
@@ -20,18 +18,28 @@ jobs:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Descompactar arquivo na raiz
+      - name: Descompactar conteúdo direto na raiz
         run: |
-          # Substitua 'arquivo.zip' pelo nome exato do seu arquivo (ou use *.zip para qualquer um)
-          unzip -o "*.zip" -d .
+          mkdir -p _temp_unzip
+          unzip -o "*.zip" -d _temp_unzip
           
-          # Opcional: remove o arquivo .zip original após extrair para não duplicar dados
-          rm -f *.zip
+          # Permite mover arquivos ocultos (ex: .gitignore, .env)
+          shopt -s dotglob
+          
+          # Se o zip tiver uma única pasta abraçando os arquivos, tira tudo de dentro dela
+          if [ $(ls -A _temp_unzip | wc -l) -eq 1 ] && [ -d _temp_unzip/* ]; then
+            cp -rf _temp_unzip/*/* .
+          else
+            cp -rf _temp_unzip/* .
+          fi
+          
+          # Apaga a pasta temporária e o arquivo .zip original
+          rm -rf _temp_unzip *.zip
 
       - name: Salvar arquivos extraídos no repositório
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@https://github.com"
           git add .
           git commit -m "chore: descompacta arquivos na raiz" || echo "Nenhuma alteração para commitar"
           git push
