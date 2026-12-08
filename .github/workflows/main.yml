@@ -1,0 +1,37 @@
+name: Descompactar ZIP na Raiz
+
+on:
+  # Roda automaticamente quando um arquivo .zip for enviado para a branch main
+  push:
+    branches: [ main ]
+    paths:
+      - '*.zip'
+  # Permite rodar manualmente pela aba "Actions" do GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: write # Necessário para o workflow poder fazer commit e push
+
+jobs:
+  unzip-to-root:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Descompactar arquivo na raiz
+        run: |
+          # Substitua 'arquivo.zip' pelo nome exato do seu arquivo (ou use *.zip para qualquer um)
+          unzip -o "*.zip" -d .
+          
+          # Opcional: remove o arquivo .zip original após extrair para não duplicar dados
+          rm -f *.zip
+
+      - name: Salvar arquivos extraídos no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "chore: descompacta arquivos na raiz" || echo "Nenhuma alteração para commitar"
+          git push
