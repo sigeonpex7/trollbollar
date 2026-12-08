@@ -1,0 +1,9 @@
+body{margin:0;background:#0b0b14;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center}
+.wrap{position:relative;width:100%;max-width:960px}
+canvas{width:100%;display:block;border:2px solid #333;background:#000}
+.hud{position:absolute;top:6px;left:6px;right:6px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
+.msg{position:absolute;bottom:10px;left:10px;right:10px;background:#000c;border:1px solid #fff5;padding:8px 12px;border-radius:8px;font-size:14px}
+.panel{position:absolute;inset:40px 15% auto;background:#111e;border:2px solid #7f7;border-radius:10px;padding:14px}
+.panel button,.start button{background:#4c4;border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;margin-left:8px}
+.start{position:absolute;inset:0;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.start img{width:120px}
